@@ -54,20 +54,14 @@ button,input{font:inherit;color:inherit}
 <div id="app" class="hide">
   <div class="top"><h1 id="ttl">QQ 机器人</h1></div>
   <div class="page" id="p-bot">
-    <div class="intro">机器人「卡锁查二传」在群里或私聊里帮你查卡是谁领取后流出的，查到会自动存进「证据」。
+    <div class="intro">在群里 @卡锁查二传 就行：
 
-查二传
-1. 卡要用「文件」发，不要当图片发（图片会被压缩，查不到）。
-2. 私聊：直接把卡文件发给机器人。
-3. 群里：长按那条卡文件 → 回复 → 输入 @卡锁查二传 → 发送。
+拉黑：@卡锁查二传 + DC号 + 原因，可以带截图
+例：@卡锁查二传 1479252127187603608 倒卖资源，贴脸辱骂作者
+机器人会直接拉黑这个 DC 号，原因和截图存进「证据」。
 
-拉黑（先绑定）
-· 查到人之后发：拉黑 原因
-· 或者：拉黑 DC号 原因
-· 解除 DC号　·　黑名单　·　帮助</div>
-    <div class="lab">绑定（只做一次，绑定后才能在 QQ 里拉黑）</div>
-    <div class="hint" style="margin-top:0">点下面生成 6 位绑定码，10 分钟内私聊机器人或在群里 @它 发：绑定 码</div>
-    <div class="center"><button class="pill" id="gen">生成绑定码</button><div class="code" id="code"></div></div>
+查二传：长按卡文件 → 回复 → @卡锁查二传
+卡要用文件发，不要当图片发。</div>
     <div id="bound"></div>
   </div>
   <div class="page hide" id="p-ev"><div id="evList"><div class="spin"></div></div></div>
@@ -107,7 +101,7 @@ function go(p) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.p === p));
   ['bot', 'ev', 'bl'].forEach(x => $('#p-' + x).classList.toggle('hide', x !== p));
   $('#ttl').textContent = TT[p];
-  if (p === 'ev') loadEv(); if (p === 'bl') loadBl(); if (p === 'bot') loadBound();
+  if (p === 'ev') loadEv(); if (p === 'bl') loadBl(); 
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => go(t.dataset.p));
 
@@ -115,7 +109,6 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => go(t.dataset.p)
 function loadBound() {
   api('/api/qqbind').then(j => { $('#bound').innerHTML = (j.bound || []).length ? `<div class="lab">已绑定</div>${j.bound.map(b => `<div class="kv"><span>${esc(b.where)}</span><span>${fmtTime(b.at)}</span></div>`).join('')}` : ''; }).catch(() => {});
 }
-$('#gen').onclick = async () => { try { const j = await api('/api/qqbind', { method: 'POST' }); $('#code').textContent = j.code; toast('10 分钟内有效'); } catch (e) { if (e.message !== 'login') toast('生成失败'); } };
 
 // 证据
 const TYPE = { download: '下载带锁卡', file: '网页解锁版', password: '密码解锁', role: '酒馆验证解锁' };
