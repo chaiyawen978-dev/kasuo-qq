@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>查二传</title>
-<link rel="icon" href="https://chaiyawen978-dev.github.io/weiba-card/app-192.png">
-<link rel="apple-touch-icon" href="https://chaiyawen978-dev.github.io/weiba-card/apple-touch-icon.png">
+<link rel="icon" href="app-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="查二传">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#fff;color:#111;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif}
@@ -43,6 +47,12 @@ button,input{font:inherit;color:inherit}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(17,17,17,.88);color:#fff;font-size:13px;padding:9px 16px;border-radius:20px;z-index:50;max-width:84vw;text-align:center}
 .spin{width:22px;height:22px;border:2.5px solid #e6e6e6;border-top-color:#5865F2;border-radius:50%;animation:sp .8s linear infinite;margin:22px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
+.lb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.lb .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;color:#fff;font-size:30px;line-height:1;cursor:pointer}
+.lb .nv{position:absolute;top:50%;transform:translateY(-50%);color:#fff;font-size:40px;padding:20px 12px;cursor:pointer;opacity:.8}
+.lb .nv.l{left:0}.lb .nv.r{right:0}
+.lb .ct{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#ccc;font-size:13px}
 </style>
 </head>
 <body>
@@ -131,10 +141,10 @@ function drawEv(items) {
     <div class="kv"><span>文件指纹</span><span style="font-size:11px">${esc(e.sha256)}</span></div>
     <div class="acts">${e.has_file ? `<button class="mini" data-dl="${i}">下载原文件</button>` : ''}${e.hits.some(h => /^\d{15,22}$/.test(h.user_id || '')) && !e.block ? `<button class="mini red" data-blk="${i}">拉黑</button>` : ''}<button class="mini grey" data-del="${i}">删除</button></div></div>`).join('') : '<div class="empty">还没有证据<br>机器人或卡锁查二传查到你的卡时会自动存在这里</div>';
   box.querySelectorAll('[data-shots]').forEach(async el => {
-    const e = items[+el.dataset.shots];
+    const e = items[+el.dataset.shots]; const urls = [];
     for (let n = 0; n < e.shots.length; n++) {
       try { const r = await fetch(`${API}/api/evidence/file?id=${encodeURIComponent(e.id)}&n=${n}`, { headers: auth() }); if (!r.ok) continue; const u = URL.createObjectURL(await r.blob());
-        const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.download = e.shots[n].name; a.innerHTML = `<img src="${u}" style="width:88px;height:88px;object-fit:cover;border-radius:10px;background:#f4f4f6">`; el.appendChild(a); } catch { }
+        const k = urls.push(u) - 1; const im = document.createElement('img'); im.src = u; im.style.cssText = 'width:88px;height:88px;object-fit:cover;border-radius:10px;background:#f4f4f6;cursor:pointer'; im.onclick = () => viewer(urls, k); el.appendChild(im); } catch { }
     }
   });
   box.querySelectorAll('[data-dl]').forEach(el => el.onclick = async () => {
@@ -146,6 +156,20 @@ function drawEv(items) {
     if (!confirm('删除这条证据？原文件也会一起删掉。')) return;
     try { await api(`/api/evidence?id=${encodeURIComponent(items[+el.dataset.del].id)}`, { method: 'DELETE' }); items.splice(+el.dataset.del, 1); drawEv(items); toast('已删除'); } catch { toast('操作失败'); }
   });
+}
+// 点图片在页面里放大看，左右切换，点空白关闭
+function viewer(urls, i) {
+  const m = document.createElement('div'); m.className = 'lb';
+  const draw = () => { m.innerHTML = `<img src="${urls[i]}"><div class="x">×</div>${urls.length > 1 ? `<div class="nv l">‹</div><div class="nv r">›</div><div class="ct">${i + 1} / ${urls.length}</div>` : ''}`;
+    m.querySelector('.x').onclick = () => m.remove();
+    const l = m.querySelector('.l'), r = m.querySelector('.r');
+    if (l) l.onclick = ev => { ev.stopPropagation(); i = (i - 1 + urls.length) % urls.length; draw(); };
+    if (r) r.onclick = ev => { ev.stopPropagation(); i = (i + 1) % urls.length; draw(); };
+    m.querySelector('img').onclick = ev => ev.stopPropagation(); };
+  m.onclick = () => m.remove();
+  let sx = 0; m.addEventListener('touchstart', ev => { sx = ev.touches[0].clientX; }, { passive: true });
+  m.addEventListener('touchend', ev => { const dx = ev.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50 && urls.length > 1) { i = (i + (dx < 0 ? 1 : -1) + urls.length) % urls.length; draw(); } });
+  draw(); document.body.appendChild(m);
 }
 function loadEv() { api('/api/evidence').then(j => drawEv(j.items || [])).catch(e => { if (e.message !== 'login') $('#evList').innerHTML = '<div class="empty">加载失败</div>'; }); }
 
