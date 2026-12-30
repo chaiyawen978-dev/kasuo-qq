@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>查二传</title>
+<link rel="icon" href="https://chaiyawen978-dev.github.io/weiba-card/app-192.png">
+<link rel="apple-touch-icon" href="https://chaiyawen978-dev.github.io/weiba-card/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fff;color:#111;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif}
+button,input{font:inherit;color:inherit}
+.hide{display:none!important}
+#gate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.ic{width:76px;height:76px;border-radius:22px;background:#f4f4f6 url(https://chaiyawen978-dev.github.io/weiba-card/icon.png) center/cover;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.gname{margin-top:12px;font-size:14px;color:#999;letter-spacing:4px}
+.gsub{margin-top:26px;font-size:12.5px;color:#999;line-height:1.7}
+.pill{display:flex;align-items:center;justify-content:center;width:220px;height:46px;border-radius:23px;border:0;background:#5865F2;color:#fff;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;margin-top:20px}
+.pill:disabled{opacity:.5}
+#app{min-height:100%;padding:0 0 calc(64px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:calc(14px + env(safe-area-inset-top)) 18px 10px}
+.top h1{margin:0;font-size:22px;font-weight:700}
+.page{padding:4px 16px 24px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,255,255,.96);border-top:1px solid #f0f0f0;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#b5b5b5;font-size:11px;cursor:pointer;border:0;background:none}
+.tab svg{width:23px;height:23px}.tab.on{color:#111}
+.intro{font-size:14px;color:#555;white-space:pre-wrap;line-height:1.8;margin-top:6px}
+.lab{font-size:12px;color:#999;margin:18px 0 8px}
+.inp{width:100%;border:0;background:#f4f4f6;border-radius:12px;padding:12px 14px;outline:none;font-size:15px}
+.hint{font-size:12px;color:#aaa;margin-top:8px;line-height:1.7}
+.center{display:flex;flex-direction:column;align-items:center}
+.code{font-size:30px;font-weight:700;letter-spacing:8px;margin-top:14px}
+.empty{color:#bbb;text-align:center;padding:70px 0;font-size:13px}
+.card{border:1px solid #f0f0f0;border-radius:16px;padding:12px 16px;margin-bottom:12px}
+.card .h{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}.card .h b{font-size:15px}.card .h span{color:#aaa;font-size:12.5px;margin-left:auto}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:8px 0;border-bottom:1px solid #f5f5f5}
+.kv span:first-child{color:#999;flex:none}.kv span:last-child{text-align:right;word-break:break-all}
+.acts{display:flex;gap:18px;justify-content:center;margin-top:10px}
+.mini{border:0;background:none;color:#5865F2;font-size:13px;cursor:pointer;padding:0}.mini.red{color:#e5484d}.mini.grey{color:#999}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f3f3f3}
+.row .t{flex:1;min-width:0}.row .n{font-size:14px}.row .s{font-size:11.5px;color:#aaa;margin-top:2px}.row .r{font-size:12px;color:#666;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(17,17,17,.88);color:#fff;font-size:13px;padding:9px 16px;border-radius:20px;z-index:50;max-width:84vw;text-align:center}
+.spin{width:22px;height:22px;border:2.5px solid #e6e6e6;border-top-color:#5865F2;border-radius:50%;animation:sp .8s linear infinite;margin:22px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="gate" class="hide">
+  <div class="ic"></div><div class="gname">查 二 传</div>
+  <div class="gsub">用卡锁的账号登录<br>只能看到你自己的卡的记录</div>
+  <a class="pill" id="glogin" href="#">用 Discord 登录</a>
+</div>
+<div id="app" class="hide">
+  <div class="top"><h1 id="ttl">QQ 机器人</h1></div>
+  <div class="page" id="p-bot">
+    <div class="intro">机器人「卡锁查二传」在群里或私聊里帮你查卡是谁领取后流出的，查到会自动存进「证据」。
+
+查二传
+1. 卡要用「文件」发，不要当图片发（图片会被压缩，查不到）。
+2. 私聊：直接把卡文件发给机器人。
+3. 群里：长按那条卡文件 → 回复 → 输入 @卡锁查二传 → 发送。
+
+拉黑（先绑定）
+· 查到人之后发：拉黑 原因
+· 或者：拉黑 DC号 原因
+· 解除 DC号　·　黑名单　·　帮助</div>
+    <div class="lab">绑定（只做一次，绑定后才能在 QQ 里拉黑）</div>
+    <div class="hint" style="margin-top:0">点下面生成 6 位绑定码，10 分钟内私聊机器人或在群里 @它 发：绑定 码</div>
+    <div class="center"><button class="pill" id="gen">生成绑定码</button><div class="code" id="code"></div></div>
+    <div id="bound"></div>
+  </div>
+  <div class="page hide" id="p-ev"><div id="evList"><div class="spin"></div></div></div>
+  <div class="page hide" id="p-bl">
+    <div style="display:flex;gap:8px;margin:6px 0 8px"><input class="inp" id="bId" inputmode="numeric" placeholder="Discord ID" style="flex:1"><button class="pill" id="bAdd" style="margin:0;width:auto;padding:0 18px;height:auto;border-radius:12px">拉黑</button></div>
+    <input class="inp" id="bWhy" placeholder="原因（比如：二传到闲鱼）">
+    <div class="hint">拉黑的人不能再解锁你的任何卡，已解锁的打开时也会失效</div>
+    <div id="bList"><div class="spin"></div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab on" data-p="bot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 7V4M9 13h.01M15 13h.01"/></svg>机器人</button>
+    <button class="tab" data-p="ev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>证据</button>
+    <button class="tab" data-p="bl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>黑名单</button>
+  </div>
+</div>
+<script>
+const API = 'https://weiba-card-api-singapore.onrender.com';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let TOKEN = localStorage.getItem('wb_t') || '';
+const auth = () => TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {};
+function toast(t, ms = 2200) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
+async function api(path, opt = {}) {
+  const r = await fetch(API + path, { ...opt, headers: { ...(opt.headers || {}), ...auth() } });
+  if (r.status === 401) { showGate(); throw new Error('login'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.ok === false) throw Object.assign(new Error(j.error || 'error'), { j });
+  return j;
+}
+const fmtTime = t => { const d = new Date(typeof t === 'number' ? t : Date.parse(t)); if (isNaN(d)) return ''; const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+function showGate() {
+  $('#app').classList.add('hide'); $('#gate').classList.remove('hide');
+  $('#glogin').onclick = e => { e.preventDefault(); localStorage.setItem('wb_back', location.href); location.href = API + '/site/login'; };
+}
+const TT = { bot: 'QQ 机器人', ev: '二传证据', bl: '黑名单' };
+function go(p) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.p === p));
+  ['bot', 'ev', 'bl'].forEach(x => $('#p-' + x).classList.toggle('hide', x !== p));
+  $('#ttl').textContent = TT[p];
+  if (p === 'ev') loadEv(); if (p === 'bl') loadBl(); if (p === 'bot') loadBound();
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => go(t.dataset.p));
+
+// 机器人：绑定码
+function loadBound() {
+  api('/api/qqbind').then(j => { $('#bound').innerHTML = (j.bound || []).length ? `<div class="lab">已绑定</div>${j.bound.map(b => `<div class="kv"><span>${esc(b.where)}</span><span>${fmtTime(b.at)}</span></div>`).join('')}` : ''; }).catch(() => {});
+}
+$('#gen').onclick = async () => { try { const j = await api('/api/qqbind', { method: 'POST' }); $('#code').textContent = j.code; toast('10 分钟内有效'); } catch (e) { if (e.message !== 'login') toast('生成失败'); } };
+
+// 证据
+const TYPE = { download: '下载带锁卡', file: '网页解锁版', password: '密码解锁', role: '酒馆验证解锁' };
+async function block(id, name, el) {
+  const reason = prompt(`拉黑「${name || id}」的原因`, '二传'); if (reason === null) return;
+  try { await api('/api/blocks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, name, reason }) }); if (el) { el.textContent = '已拉黑'; el.disabled = true; } toast('已拉黑'); } catch (e) { if (e.message !== 'login') toast('操作失败'); }
+}
+function drawEv(items) {
+  const box = $('#evList');
+  box.innerHTML = items.length ? items.map((e, i) => `<div class="card"><div class="h"><b>${esc((e.hits[0] || {}).card_name || '卡')}</b><span>${fmtTime(e.at)}</span></div>
+    ${e.hits.map(h => `<div class="kv"><span>${h.type === 'download' ? '下载人' : '领取人'}</span><span>${esc(h.nick || h.name || '未知')}${h.username ? ` @${esc(h.username)}` : ''}</span></div>${h.user_id ? `<div class="kv"><span>Discord ID</span><span>${esc(h.user_id)}</span></div>` : ''}<div class="kv"><span>方式</span><span>${TYPE[h.type] || TYPE.role} · v${h.version}</span></div><div class="kv"><span>领取时间</span><span>${fmtTime(h.claim_at)}</span></div>`).join('')}
+    ${e.block ? `<div class="kv"><span>已拉黑</span><span>${esc(e.block.reason || '')} · ${fmtTime(e.block.at)}</span></div>` : ''}
+    <div class="kv"><span>发现于</span><span>${esc(e.where)}${(e.seen || []).length ? `（之后又出现 ${e.seen.length} 次）` : ''}</span></div>
+    <div class="kv"><span>文件</span><span>${esc(e.filename || '未命名')} · ${(e.size / 1048576).toFixed(1)} MB</span></div>
+    <div class="kv"><span>文件指纹</span><span style="font-size:11px">${esc(e.sha256)}</span></div>
+    <div class="acts">${e.has_file ? `<button class="mini" data-dl="${i}">下载原文件</button>` : ''}${e.hits.some(h => /^\d{15,22}$/.test(h.user_id || '')) && !e.block ? `<button class="mini red" data-blk="${i}">拉黑</button>` : ''}<button class="mini grey" data-del="${i}">删除</button></div></div>`).join('') : '<div class="empty">还没有证据<br>机器人或卡锁查二传查到你的卡时会自动存在这里</div>';
+  box.querySelectorAll('[data-dl]').forEach(el => el.onclick = async () => {
+    const e = items[+el.dataset.dl]; el.disabled = true;
+    try { const r = await fetch(`${API}/api/evidence/file?id=${encodeURIComponent(e.id)}`, { headers: auth() }); if (!r.ok) throw 0; const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = e.filename || 'evidence'; document.body.appendChild(a); a.click(); a.remove(); } catch { toast('下载失败'); } finally { el.disabled = false; }
+  });
+  box.querySelectorAll('[data-blk]').forEach(el => el.onclick = () => { const h = items[+el.dataset.blk].hits.find(x => /^\d{15,22}$/.test(x.user_id || '')); block(h.user_id, h.nick || h.name || '', el); });
+  box.querySelectorAll('[data-del]').forEach(el => el.onclick = async () => {
+    if (!confirm('删除这条证据？原文件也会一起删掉。')) return;
+    try { await api(`/api/evidence?id=${encodeURIComponent(items[+el.dataset.del].id)}`, { method: 'DELETE' }); items.splice(+el.dataset.del, 1); drawEv(items); toast('已删除'); } catch { toast('操作失败'); }
+  });
+}
+function loadEv() { api('/api/evidence').then(j => drawEv(j.items || [])).catch(e => { if (e.message !== 'login') $('#evList').innerHTML = '<div class="empty">加载失败</div>'; }); }
+
+// 黑名单
+function drawBl(list) {
+  $('#bList').innerHTML = list.length ? list.slice().reverse().map(x => `<div class="row"><div class="t"><div class="n">${esc(x.name || '未命名')}</div><div class="s">ID ${esc(x.id)} · ${fmtTime(x.at)}${x.via ? ` · ${esc(x.via)}` : ''}</div>${x.reason ? `<div class="r">原因：${esc(x.reason)}</div>` : ''}</div><button class="mini grey" data-un="${esc(x.id)}">解除</button></div>`).join('') : '<div class="empty">还没有拉黑任何人</div>';
+  document.querySelectorAll('[data-un]').forEach(el => el.onclick = async () => {
+    if (!confirm('解除拉黑？')) return;
+    try { drawBl((await api(`/api/blocks?id=${encodeURIComponent(el.dataset.un)}`, { method: 'DELETE' })).blocks); toast('已解除'); } catch { toast('操作失败'); }
+  });
+}
+function loadBl() { api('/api/blocks').then(j => drawBl(j.blocks || [])).catch(e => { if (e.message !== 'login') $('#bList').innerHTML = '<div class="empty">加载失败</div>'; }); }
+$('#bAdd').onclick = async () => {
+  const id = $('#bId').value.replace(/\s/g, '');
+  if (!/^\d{15,22}$/.test(id)) return toast('Discord ID 是 15 到 22 位数字');
+  try { drawBl((await api('/api/blocks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, name: '', reason: $('#bWhy').value.trim() }) })).blocks); $('#bId').value = ''; $('#bWhy').value = ''; toast('已拉黑'); }
+  catch (e) { if (e.message !== 'login') toast(e.message === 'self' ? '不能拉黑自己' : '操作失败'); }
+};
+
+(async () => {
+  if (!TOKEN) return showGate();
+  try { await api('/api/me'); } catch { return; }
+  $('#gate').classList.add('hide'); $('#app').classList.remove('hide');
+  go('bot');
+})();
+</script>
+</body>
+</html>
