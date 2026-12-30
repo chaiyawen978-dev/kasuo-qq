@@ -125,13 +125,25 @@ async function block(id, name, el) {
 }
 function drawEv(items) {
   const box = $('#evList');
-  box.innerHTML = items.length ? items.map((e, i) => `<div class="card"><div class="h"><b>${esc((e.hits[0] || {}).card_name || '卡')}</b><span>${fmtTime(e.at)}</span></div>
+  box.innerHTML = items.length ? items.map((e, i) => e.kind === 'block' ? `<div class="card"><div class="h"><b>拉黑记录</b><span>${fmtTime(e.at)}</span></div>
+    <div class="kv"><span>拉黑</span><span>${esc((e.hits[0] || {}).name || '')} DC ID ${esc(e.block.id)}</span></div>
+    <div class="kv"><span>原因</span><span style="white-space:pre-wrap;text-align:left">${esc(e.block.reason)}</span></div>
+    <div class="kv"><span>来自</span><span>${esc(e.where)}</span></div>
+    ${(e.shots || []).length ? `<div class="shots" data-shots="${i}" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div>` : ''}
+    <div class="acts"><button class="mini grey" data-del="${i}">删除</button></div></div>` : `<div class="card"><div class="h"><b>${esc((e.hits[0] || {}).card_name || '卡')}</b><span>${fmtTime(e.at)}</span></div>
     ${e.hits.map(h => `<div class="kv"><span>${h.type === 'download' ? '下载人' : '领取人'}</span><span>${esc(h.nick || h.name || '未知')}${h.username ? ` @${esc(h.username)}` : ''}</span></div>${h.user_id ? `<div class="kv"><span>Discord ID</span><span>${esc(h.user_id)}</span></div>` : ''}<div class="kv"><span>方式</span><span>${TYPE[h.type] || TYPE.role} · v${h.version}</span></div><div class="kv"><span>领取时间</span><span>${fmtTime(h.claim_at)}</span></div>`).join('')}
     ${e.block ? `<div class="kv"><span>已拉黑</span><span>${esc(e.block.reason || '')} · ${fmtTime(e.block.at)}</span></div>` : ''}
     <div class="kv"><span>发现于</span><span>${esc(e.where)}${(e.seen || []).length ? `（之后又出现 ${e.seen.length} 次）` : ''}</span></div>
     <div class="kv"><span>文件</span><span>${esc(e.filename || '未命名')} · ${(e.size / 1048576).toFixed(1)} MB</span></div>
     <div class="kv"><span>文件指纹</span><span style="font-size:11px">${esc(e.sha256)}</span></div>
     <div class="acts">${e.has_file ? `<button class="mini" data-dl="${i}">下载原文件</button>` : ''}${e.hits.some(h => /^\d{15,22}$/.test(h.user_id || '')) && !e.block ? `<button class="mini red" data-blk="${i}">拉黑</button>` : ''}<button class="mini grey" data-del="${i}">删除</button></div></div>`).join('') : '<div class="empty">还没有证据<br>机器人或卡锁查二传查到你的卡时会自动存在这里</div>';
+  box.querySelectorAll('[data-shots]').forEach(async el => {
+    const e = items[+el.dataset.shots];
+    for (let n = 0; n < e.shots.length; n++) {
+      try { const r = await fetch(`${API}/api/evidence/file?id=${encodeURIComponent(e.id)}&n=${n}`, { headers: auth() }); if (!r.ok) continue; const u = URL.createObjectURL(await r.blob());
+        const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.download = e.shots[n].name; a.innerHTML = `<img src="${u}" style="width:88px;height:88px;object-fit:cover;border-radius:10px;background:#f4f4f6">`; el.appendChild(a); } catch { }
+    }
+  });
   box.querySelectorAll('[data-dl]').forEach(el => el.onclick = async () => {
     const e = items[+el.dataset.dl]; el.disabled = true;
     try { const r = await fetch(`${API}/api/evidence/file?id=${encodeURIComponent(e.id)}`, { headers: auth() }); if (!r.ok) throw 0; const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = e.filename || 'evidence'; document.body.appendChild(a); a.click(); a.remove(); } catch { toast('下载失败'); } finally { el.disabled = false; }
